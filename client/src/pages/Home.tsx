@@ -49,7 +49,7 @@ export default function Home() {
               <Link key={topic.id} href={`/articles?topic=${topic.id}`} className="topic-card group" style={{ "--topic-accent": topic.accent } as React.CSSProperties}>
                 <span className="text-xs font-semibold tracking-widest text-[#7b877f]">0{index + 1}</span>
                 <h3 className="mt-12 font-serif-thai text-2xl font-semibold text-[#243932]">{topicLabel(topic.id)}</h3>
-                <p className="mt-3 text-sm leading-6 text-[#65736c]">{topic.description}</p>
+                <p className="mt-3 text-sm leading-6 text-[#65736c]">{t(topic.description)}</p>
                 <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#b8653d]">{t("สำรวจ")} <ArrowRight size={15} /></span>
               </Link>
             ))}
@@ -65,7 +65,7 @@ export default function Home() {
 
         <section className="container py-20 md:py-28">
           <div className="rounded-[2rem] bg-[#b8653d] px-7 py-12 text-[#fff9ed] md:px-14 md:py-16">
-            <div className="grid gap-9 md:grid-cols-[1fr_auto] md:items-end"><div><Sprout size={33} strokeWidth={1.4} /><h2 className="mt-6 max-w-2xl font-serif-thai text-3xl font-semibold leading-[1.4] md:text-5xl">ความเปลี่ยนแปลงที่ยั่งยืน อาจเริ่มจากการสังเกตสิ่งเล็ก ๆ ในวันนี้</h2></div><Link href="/articles" className="button-light w-fit text-[#a8502d]">{t("ไปยังห้องสมุด")} <ArrowRight size={17} /></Link></div>
+            <div className="grid gap-9 md:grid-cols-[1fr_auto] md:items-end"><div><Sprout size={33} strokeWidth={1.4} /><h2 className="mt-6 max-w-2xl font-serif-thai text-3xl font-semibold leading-[1.4] md:text-5xl">{t("ความเปลี่ยนแปลงที่ยั่งยืน อาจเริ่มจากการสังเกตสิ่งเล็ก ๆ ในวันนี้")}</h2></div><Link href="/articles" className="button-light w-fit text-[#a8502d]">{t("ไปยังห้องสมุด")} <ArrowRight size={17} /></Link></div>
           </div>
         </section>
       </main>

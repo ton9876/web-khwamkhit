@@ -79,11 +79,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         <div className="container grid gap-8 md:grid-cols-[1.5fr_1fr]">
           <div>
             <p className="font-serif-thai text-2xl">วันปล่อยพลัง</p>
-            <p className="mt-3 max-w-md text-sm leading-7 text-[#eae4d6]/70">พื้นที่สำหรับทำความเข้าใจชีวิต การกินอยู่ สิ่งแวดล้อม และการอยู่ร่วมกันอย่างมีความหมาย</p>
+            <p className="mt-3 max-w-md text-sm leading-7 text-[#eae4d6]/70">{t("พื้นที่สำหรับทำความเข้าใจชีวิต การกินอยู่ สิ่งแวดล้อม และการอยู่ร่วมกันอย่างมีความหมาย")}</p>
           </div>
           <div className="text-sm leading-7 text-[#eae4d6]/70 md:justify-self-end md:text-right">
-            <p>เนื้อหามุ่งชวนคิดและแสดงที่มาอย่างชัดเจน</p>
-            <p>ไม่ใช่คำวินิจฉัยหรือคำแนะนำทางการแพทย์</p>
+            <p>{t("เนื้อหามุ่งชวนคิดและแสดงที่มาอย่างชัดเจน")}</p>
+            <p>{t("ไม่ใช่คำวินิจฉัยหรือคำแนะนำทางการแพทย์")}</p>
           </div>
         </div>
       </footer>

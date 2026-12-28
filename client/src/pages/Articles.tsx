@@ -17,8 +17,8 @@ export default function Articles() {
         <section className="paper-grid border-b border-[#243932]/10 py-16 md:py-24">
           <div className="container">
             <p className="eyebrow">{t("ห้องสมุดบทความ")}</p>
-            <h1 className="mt-5 max-w-3xl font-serif-thai text-4xl font-semibold leading-[1.32] tracking-tight md:text-6xl">ความคิดที่ค่อย ๆ เติบโตจากชีวิตประจำวัน</h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-[#5f6d66]">สำรวจข้อชวนคิดจากสี่พื้นที่ของชีวิต เลือกหัวข้อที่อยากเริ่มต้น แล้วค่อย ๆ อ่านตามจังหวะของตนเอง</p>
+            <h1 className="mt-5 max-w-3xl font-serif-thai text-4xl font-semibold leading-[1.32] tracking-tight md:text-6xl">{t("ความคิดที่ค่อย ๆ เติบโตจากชีวิตประจำวัน")}</h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-[#5f6d66]">{t("สำรวจข้อชวนคิดจากสี่พื้นที่ของชีวิต เลือกหัวข้อที่อยากเริ่มต้น แล้วค่อย ๆ อ่านตามจังหวะของตนเอง")}</p>
           </div>
         </section>
 

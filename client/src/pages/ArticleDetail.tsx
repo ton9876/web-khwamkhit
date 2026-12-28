@@ -81,7 +81,7 @@ export default function ArticleDetail() {
             </div>
             <aside className="h-fit border-l-2 border-[#d9c795] pl-5 text-sm leading-7 text-[#607069] md:sticky md:top-28">
               <p className="font-semibold text-[#243932]">{t("บันทึกจากบรรณาธิการ")}</p>
-              <p className="mt-2">บทความชิ้นนี้ใช้แหล่งข้อมูลเพื่อประกอบการตั้งคำถาม มิใช่คำแนะนำเฉพาะบุคคล</p>
+              <p className="mt-2">{t("บทความชิ้นนี้ใช้แหล่งข้อมูลเพื่อประกอบการตั้งคำถาม มิใช่คำแนะนำเฉพาะบุคคล")}</p>
             </aside>
           </div>
 
@@ -108,7 +108,7 @@ export default function ArticleDetail() {
                 <div>
                   <p className="eyebrow">{t("อ่านต่อ")}</p>
                   <h2 className="mt-4 font-serif-thai text-3xl font-semibold tracking-tight md:text-4xl">{t("บทความที่เกี่ยวข้อง")}</h2>
-                  <p className="mt-3 max-w-2xl text-sm leading-7 text-[#65736c]">ชวนสำรวจมุมมองอื่นในหัวข้อเดียวกัน หรือเปิดพื้นที่ให้ความคิดจากเรื่องใกล้เคียงได้เชื่อมโยงกัน</p>
+                  <p className="mt-3 max-w-2xl text-sm leading-7 text-[#65736c]">{t("ชวนสำรวจมุมมองอื่นในหัวข้อเดียวกัน หรือเปิดพื้นที่ให้ความคิดจากเรื่องใกล้เคียงได้เชื่อมโยงกัน")}</p>
                 </div>
                 <Link href="/articles" className="inline-flex items-center text-sm font-semibold text-[#b8653d]">{t("ดูบทความทั้งหมด")}</Link>
               </div>
