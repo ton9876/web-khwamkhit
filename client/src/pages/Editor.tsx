@@ -11,6 +11,7 @@ import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useRoute } from "wouter";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type FormState = {
   slug: string; title: string; excerpt: string; topic: TopicId; body: string;
@@ -25,7 +26,7 @@ function toForm(article: EditableArticle): FormState {
   return { slug: article.slug, title: article.title, excerpt: article.excerpt, topic: article.topic, body: article.body.join("\n\n"), coverImageKey: article.coverImageKey, coverImageUrl: article.coverImageUrl, coverAlt: article.coverAlt || "", videoUrl: article.videoUrl || "", references: article.references || [] };
 }
 
-const statusCopy: Record<ArticleStatus, string> = { draft: "ฉบับร่าง", submitted: "รอตรวจสอบ", changes_requested: "ขอให้แก้ไข", approved: "อนุมัติแล้ว", published: "เผยแพร่แล้ว" };
+const statusCopy: Record<ArticleStatus, string> = { draft: "draft", submitted: "submitted", changes_requested: "changes_requested", approved: "approved", published: "published" };
 const statusClass: Record<ArticleStatus, string> = { draft: "bg-[#eee8db] text-[#776a54]", submitted: "bg-[#e8dfc4] text-[#816522]", changes_requested: "bg-[#f4dfd5] text-[#9b4c2e]", approved: "bg-[#dfe7d8] text-[#426044]", published: "bg-[#cfe2d8] text-[#285b47]" };
 
 function EditorShell({ children }: { children: React.ReactNode }) {
@@ -36,6 +37,7 @@ function EditorShell({ children }: { children: React.ReactNode }) {
 }
 
 function ReviewActions({ id, status }: { id: number; status: ArticleStatus }) {
+  const { t } = useLanguage();
   const utils = trpc.useUtils();
   const review = trpc.articles.review.useMutation({ onSuccess: async () => { await utils.articles.adminList.invalidate(); toast.success("อัปเดตสถานะบทความแล้ว"); }, onError: (error) => toast.error(error.message) });
   const changeStatus = (next: "changes_requested" | "approved" | "published") => {
@@ -44,13 +46,14 @@ function ReviewActions({ id, status }: { id: number; status: ArticleStatus }) {
     review.mutate({ id, status: next, reviewNote });
   };
   if (status !== "submitted" && status !== "approved") return null;
-  return <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={review.isPending} onClick={() => changeStatus("changes_requested")} className="gap-1 border-[#b8653d]/30 text-[#9b4c2e]"><RotateCcw size={14} /> ส่งกลับแก้ไข</Button>{status === "submitted" ? <Button size="sm" disabled={review.isPending} onClick={() => changeStatus("approved")} className="gap-1 bg-[#557067] hover:bg-[#426057]"><Check size={14} /> อนุมัติ</Button> : null}<Button size="sm" disabled={review.isPending} onClick={() => changeStatus("published")} className="gap-1 bg-[#b8653d] hover:bg-[#9f4929]"><Send size={14} /> เผยแพร่</Button></div>;
+  return <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={review.isPending} onClick={() => changeStatus("changes_requested")} className="gap-1 border-[#b8653d]/30 text-[#9b4c2e]"><RotateCcw size={14} /> {t("ส่งกลับแก้ไข")}</Button>{status === "submitted" ? <Button size="sm" disabled={review.isPending} onClick={() => changeStatus("approved")} className="gap-1 bg-[#557067] hover:bg-[#426057]"><Check size={14} /> {t("อนุมัติ")}</Button> : null}<Button size="sm" disabled={review.isPending} onClick={() => changeStatus("published")} className="gap-1 bg-[#b8653d] hover:bg-[#9f4929]"><Send size={14} /> {t("เผยแพร่")}</Button></div>;
 }
 
 function ReviewQueue({ enabled }: { enabled: boolean }) {
+  const { t } = useLanguage();
   const { data: queue, isLoading } = trpc.articles.reviewQueue.useQuery(undefined, { enabled });
   if (!enabled) return null;
-  return <section className="mt-8 rounded-2xl border border-[#b8653d]/20 bg-[#fffaf0] p-5 md:p-7"><div className="flex items-end justify-between gap-3"><div><p className="eyebrow text-[#b8653d]">คิวตรวจสอบ</p><h2 className="mt-2 font-serif-thai text-2xl font-semibold text-[#243932]">บทความที่รอการตัดสินใจ</h2></div><span className="text-xs text-[#7b877f]">{queue?.length ?? 0} รายการ</span></div>{isLoading ? <div className="grid min-h-24 place-items-center"><Loader2 className="animate-spin text-[#b8653d]" /></div> : queue?.length ? <div className="mt-5 space-y-3">{queue.map((article) => <div key={article.id} className="rounded-xl border border-[#243932]/10 bg-white p-4"><div className="flex flex-col justify-between gap-3 md:flex-row md:items-start"><div><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[article.status as ArticleStatus]}`}>{statusCopy[article.status as ArticleStatus]}</span><span className="text-xs text-[#7b877f]">{article.authorName ? `โดย ${article.authorName}` : "บทความจากทีมงาน"}</span></div><h3 className="mt-2 font-serif-thai text-xl font-semibold text-[#243932]">{article.title}</h3><p className="mt-1 text-sm text-[#65736c]">{article.excerpt}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Link href={`/editor/articles/${article.id}/preview`} className="inline-flex h-9 items-center gap-1 rounded-md border border-[#243932]/15 px-3 text-sm font-semibold text-[#243932]">ดูตัวอย่าง</Link><Link href={`/editor/articles/${article.id}`} className="inline-flex h-9 items-center gap-1 rounded-md border border-[#b8653d]/25 px-3 text-sm font-semibold text-[#b8653d]">ตรวจทาน</Link></div></div><div className="mt-4"><ReviewActions id={article.id} status={article.status as ArticleStatus} /></div></div>)}</div> : <p className="mt-5 text-sm text-[#7b877f]">ยังไม่มีบทความรอตรวจสอบ</p>}</section>;
+  return <section className="mt-8 rounded-2xl border border-[#b8653d]/20 bg-[#fffaf0] p-5 md:p-7"><div className="flex items-end justify-between gap-3"><div><p className="eyebrow text-[#b8653d]">{t("คิวตรวจสอบ")}</p><h2 className="mt-2 font-serif-thai text-2xl font-semibold text-[#243932]">{t("บทความที่รอการตัดสินใจ")}</h2></div><span className="text-xs text-[#7b877f]">{queue?.length ?? 0} {t("รายการ")}</span></div>{isLoading ? <div className="grid min-h-24 place-items-center"><Loader2 className="animate-spin text-[#b8653d]" /></div> : queue?.length ? <div className="mt-5 space-y-3">{queue.map((article) => <div key={article.id} className="rounded-xl border border-[#243932]/10 bg-white p-4"><div className="flex flex-col justify-between gap-3 md:flex-row md:items-start"><div><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusClass[article.status as ArticleStatus]}`}>{t(statusCopy[article.status as ArticleStatus])}</span><span className="text-xs text-[#7b877f]">{article.authorName ? `${t("โดย")} ${article.authorName}` : t("บทความจากทีมงาน")}</span></div><h3 className="mt-2 font-serif-thai text-xl font-semibold text-[#243932]">{article.title}</h3><p className="mt-1 text-sm text-[#65736c]">{article.excerpt}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Link href={`/editor/articles/${article.id}/preview`} className="inline-flex h-9 items-center gap-1 rounded-md border border-[#243932]/15 px-3 text-sm font-semibold text-[#243932]">{t("ดูตัวอย่าง")}</Link><Link href={`/editor/articles/${article.id}`} className="inline-flex h-9 items-center gap-1 rounded-md border border-[#b8653d]/25 px-3 text-sm font-semibold text-[#b8653d]">{t("ตรวจทาน")}</Link></div></div><div className="mt-4"><ReviewActions id={article.id} status={article.status as ArticleStatus} /></div></div>)}</div> : <p className="mt-5 text-sm text-[#7b877f]">{t("ยังไม่มีบทความรอตรวจสอบ")}</p>}</section>;
 }
 
 function CommentModeration({ enabled }: { enabled: boolean }) {

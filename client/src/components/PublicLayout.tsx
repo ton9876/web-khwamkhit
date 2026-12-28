@@ -1,22 +1,25 @@
 import { Leaf, Menu, PenLine, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const navigation = [
-  { label: "หน้าแรก", href: "/" },
-  { label: "บทความ", href: "/articles" },
-  { label: "แนวคิด", href: "/#mission" },
+  { key: "หน้าแรก", href: "/" },
+  { key: "บทความ", href: "/articles" },
+  { key: "แนวคิด", href: "/#mission" },
 ];
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [location] = useLocation();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-[#f6f2e9] text-[#243932]">
       <header className="sticky top-0 z-50 border-b border-[#243932]/10 bg-[#f6f2e9]/92 backdrop-blur-xl">
         <div className="container flex h-[76px] items-center justify-between">
-          <Link href="/" className="group flex items-center gap-3" aria-label="วันปล่อยพลัง หน้าแรก">
+          <Link href="/" className="group flex items-center gap-3" aria-label={`วันปล่อยพลัง ${t("หน้าแรก")}`}>
             <span className="grid h-10 w-10 place-items-center rounded-full bg-[#243932] text-[#f6f2e9] transition-transform duration-200 group-hover:-rotate-12">
               <Leaf size={19} strokeWidth={1.7} />
             </span>
@@ -26,7 +29,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="เมนูหลัก">
+          <nav className="hidden items-center gap-5 md:flex" aria-label={t("เมนูหลัก")}>
             {navigation.map((item) => (
               <a
                 key={item.href}
@@ -35,20 +38,21 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                   location === item.href ? "text-[#b8653d]" : "text-[#44584f]"
                 }`}
               >
-                {item.label}
+                {t(item.key)}
               </a>
             ))}
             <Link href="/editor" className="button-ink text-sm">
               <PenLine size={15} />
-              ส่งบทความ
+              {t("ส่งบทความ")}
             </Link>
+            <LanguageSwitcher compact />
           </nav>
 
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
             className="grid h-10 w-10 place-items-center rounded-full border border-[#243932]/15 text-[#243932] md:hidden"
-            aria-label={open ? "ปิดเมนู" : "เปิดเมนู"}
+            aria-label={open ? t("ปิดเมนู") : t("เปิดเมนู")}
             aria-expanded={open}
           >
             {open ? <X size={19} /> : <Menu size={20} />}
@@ -56,15 +60,16 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </div>
         {open ? (
           <div className="border-t border-[#243932]/10 bg-[#f6f2e9] px-5 py-5 md:hidden">
-            <nav className="mx-auto flex max-w-lg flex-col gap-4" aria-label="เมนูบนมือถือ">
+            <nav className="mx-auto flex max-w-lg flex-col gap-4" aria-label={t("เมนูบนมือถือ")}>
               {navigation.map((item) => (
                 <a key={item.href} href={item.href} onClick={() => setOpen(false)} className="text-base text-[#44584f]">
-                  {item.label}
+                  {t(item.key)}
                 </a>
               ))}
               <Link href="/editor" onClick={() => setOpen(false)} className="mt-2 inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#b8653d]">
-                <PenLine size={15} /> ส่งบทความ
+                <PenLine size={15} /> {t("ส่งบทความ")}
               </Link>
+              <LanguageSwitcher />
             </nav>
           </div>
         ) : null}

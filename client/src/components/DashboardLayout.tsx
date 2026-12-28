@@ -26,13 +26,15 @@ import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const getMenuItems = (isAdmin: boolean) => isAdmin ? [
-  { icon: LayoutDashboard, label: "บทความทั้งหมด", path: "/editor" },
-  { icon: Plus, label: "เขียนบทความ", path: "/editor/articles/new" },
+  { icon: LayoutDashboard, labelKey: "บทความทั้งหมด", path: "/editor" },
+  { icon: Plus, labelKey: "เขียนบทความ", path: "/editor/articles/new" },
 ] : [
-  { icon: LayoutDashboard, label: "งานเขียนของฉัน", path: "/editor" },
-  { icon: Plus, label: "ส่งบทความ", path: "/editor/articles/new" },
+  { icon: LayoutDashboard, labelKey: "งานเขียนของฉัน", path: "/editor" },
+  { icon: Plus, labelKey: "ส่งบทความ", path: "/editor/articles/new" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -108,6 +110,7 @@ function DashboardLayoutContent({
   setSidebarWidth,
 }: DashboardLayoutContentProps) {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const [location, setLocation] = useLocation();
   const { state, toggleSidebar } = useSidebar();
   const isCollapsed = state === "collapsed";
@@ -173,7 +176,7 @@ function DashboardLayoutContent({
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="font-semibold tracking-tight truncate">
-                    {user?.role === "admin" ? "พื้นที่บรรณาธิการ" : "พื้นที่นักเขียน"}
+                    {user?.role === "admin" ? t("พื้นที่บรรณาธิการ") : t("พื้นที่นักเขียน")}
                   </span>
                 </div>
               ) : null}
@@ -189,13 +192,13 @@ function DashboardLayoutContent({
                     <SidebarMenuButton
                       isActive={isActive}
                       onClick={() => setLocation(item.path)}
-                      tooltip={item.label}
+                      tooltip={t(item.labelKey)}
                       className={`h-10 transition-all font-normal`}
                     >
                       <item.icon
                         className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
                       />
-                      <span>{item.label}</span>
+                      <span>{t(item.labelKey)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
@@ -228,7 +231,7 @@ function DashboardLayoutContent({
                   className="cursor-pointer text-destructive focus:text-destructive"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>ออกจากระบบ</span>
+                  <span>{t("ออกจากระบบ")}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -237,10 +240,10 @@ function DashboardLayoutContent({
               variant="ghost"
               onClick={logout}
               className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-              aria-label="ออกจากระบบ"
+              aria-label={t("ออกจากระบบ")}
             >
               <LogOut className="h-4 w-4" />
-              <span className="group-data-[collapsible=icon]:hidden">ออกจากระบบ</span>
+              <span className="group-data-[collapsible=icon]:hidden">{t("ออกจากระบบ")}</span>
             </Button>
           </SidebarFooter>
         </Sidebar>
@@ -262,13 +265,16 @@ function DashboardLayoutContent({
               <div className="flex items-center gap-3">
                 <div className="flex flex-col gap-1">
                   <span className="tracking-tight text-foreground">
-                    {activeMenuItem?.label ?? "Menu"}
+                    {activeMenuItem ? t(activeMenuItem.labelKey) : "Menu"}
                   </span>
                 </div>
               </div>
             </div>
           </div>
         )}
+        <div className="flex justify-end px-4 pt-3">
+          <LanguageSwitcher compact />
+        </div>
         <main className="flex-1 p-4">{children}</main>
       </SidebarInset>
     </>

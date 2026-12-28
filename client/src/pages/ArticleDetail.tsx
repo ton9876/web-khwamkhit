@@ -5,6 +5,7 @@ import { formatThaiDate, getRelatedArticles, getTopic } from "@shared/editorial"
 import { ArrowLeft, ExternalLink, Play } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Link, useRoute } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function getEmbedUrl(url: string) {
   try {
@@ -24,20 +25,21 @@ function getEmbedUrl(url: string) {
 export default function ArticleDetail() {
   const [, params] = useRoute("/articles/:slug");
   const slug = params?.slug || "";
+  const { t, topicLabel } = useLanguage();
   const { data: article, isLoading } = trpc.articles.bySlug.useQuery({ slug }, { enabled: Boolean(slug) });
   const { data: publishedArticles } = trpc.articles.listPublished.useQuery(undefined, { enabled: Boolean(slug) });
 
   if (isLoading) {
-    return <PublicLayout><main className="container grid min-h-[60vh] place-items-center text-sm text-[#65736c]">กำลังเปิดบทความ…</main></PublicLayout>;
+    return <PublicLayout><main className="container grid min-h-[60vh] place-items-center text-sm text-[#65736c]">{t("กำลังเปิดบทความ…")}</main></PublicLayout>;
   }
 
   if (!article) {
     return (
       <PublicLayout>
         <main className="container py-28 text-center">
-          <p className="eyebrow">ไม่พบบทความ</p>
-          <h1 className="mt-4 font-serif-thai text-4xl">บทความนี้อาจยังไม่เผยแพร่</h1>
-          <Link href="/articles" className="mt-8 inline-flex text-sm font-semibold text-[#b8653d]">กลับไปห้องสมุดบทความ</Link>
+          <p className="eyebrow">{t("ไม่พบบทความ")}</p>
+          <h1 className="mt-4 font-serif-thai text-4xl">{t("บทความนี้อาจยังไม่เผยแพร่")}</h1>
+          <Link href="/articles" className="mt-8 inline-flex text-sm font-semibold text-[#b8653d]">{t("กลับไปห้องสมุดบทความ")}</Link>
         </main>
       </PublicLayout>
     );
@@ -52,12 +54,12 @@ export default function ArticleDetail() {
       <main>
         <article>
           <header className="container pb-10 pt-12 md:pb-14 md:pt-20">
-            <Link href="/articles" className="inline-flex items-center gap-2 text-sm font-semibold text-[#557067] hover:text-[#b8653d]"><ArrowLeft size={16} /> กลับไปห้องสมุดบทความ</Link>
+            <Link href="/articles" className="inline-flex items-center gap-2 text-sm font-semibold text-[#557067] hover:text-[#b8653d]"><ArrowLeft size={16} /> {t("กลับไปห้องสมุดบทความ")}</Link>
             <div className="mt-12 max-w-4xl">
-              <p className="eyebrow" style={{ color: topic.accent }}>{topic.label}</p>
+              <p className="eyebrow" style={{ color: topic.accent }}>{topicLabel(article.topic)}</p>
               <h1 className="mt-5 font-serif-thai text-4xl font-semibold leading-[1.32] tracking-tight md:text-6xl">{article.title}</h1>
               <p className="mt-6 max-w-3xl text-lg leading-9 text-[#5f6d66]">{article.excerpt}</p>
-              <p className="mt-7 text-sm text-[#7b877f]">เผยแพร่ {article.publishedAt ? formatThaiDate(article.publishedAt) : "เร็ว ๆ นี้"}</p>
+              <p className="mt-7 text-sm text-[#7b877f]">{t("เผยแพร่")} {article.publishedAt ? formatThaiDate(article.publishedAt) : t("เร็ว ๆ นี้")}</p>
             </div>
           </header>
 
@@ -72,13 +74,13 @@ export default function ArticleDetail() {
               {article.body.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
               {embedUrl ? (
                 <div className="mt-12 overflow-hidden rounded-2xl bg-[#243932] shadow-lg">
-                  <div className="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#f6f2e9]"><Play size={15} /> รับชมคลิปประกอบ</div>
+                  <div className="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#f6f2e9]"><Play size={15} /> {t("รับชมคลิปประกอบ")}</div>
                   <iframe className="aspect-video w-full" src={embedUrl} title={`วิดีโอประกอบ: ${article.title}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
                 </div>
               ) : null}
             </div>
             <aside className="h-fit border-l-2 border-[#d9c795] pl-5 text-sm leading-7 text-[#607069] md:sticky md:top-28">
-              <p className="font-semibold text-[#243932]">บันทึกจากบรรณาธิการ</p>
+              <p className="font-semibold text-[#243932]">{t("บันทึกจากบรรณาธิการ")}</p>
               <p className="mt-2">บทความชิ้นนี้ใช้แหล่งข้อมูลเพื่อประกอบการตั้งคำถาม มิใช่คำแนะนำเฉพาะบุคคล</p>
             </aside>
           </div>
@@ -87,8 +89,8 @@ export default function ArticleDetail() {
 
           <section className="border-t border-[#243932]/10 bg-[#ece7da] py-14 md:py-20">
             <div className="container max-w-4xl">
-              <p className="eyebrow">แหล่งอ้างอิง</p>
-              <h2 className="mt-4 font-serif-thai text-3xl font-semibold">อ่านต่อจากต้นทาง</h2>
+              <p className="eyebrow">{t("แหล่งอ้างอิง")}</p>
+              <h2 className="mt-4 font-serif-thai text-3xl font-semibold">{t("อ่านต่อจากต้นทาง")}</h2>
               <div className="mt-8 space-y-4">
                 {article.references.map((reference) => (
                   <a key={reference.url} href={reference.url} target="_blank" rel="noreferrer" className="block rounded-2xl border border-[#243932]/10 bg-[#fbf9f3] p-5 transition hover:-translate-y-0.5 hover:shadow-md">
@@ -104,11 +106,11 @@ export default function ArticleDetail() {
             <section className="container py-14 md:py-20">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
                 <div>
-                  <p className="eyebrow">อ่านต่อ</p>
-                  <h2 className="mt-4 font-serif-thai text-3xl font-semibold tracking-tight md:text-4xl">บทความที่เกี่ยวข้อง</h2>
+                  <p className="eyebrow">{t("อ่านต่อ")}</p>
+                  <h2 className="mt-4 font-serif-thai text-3xl font-semibold tracking-tight md:text-4xl">{t("บทความที่เกี่ยวข้อง")}</h2>
                   <p className="mt-3 max-w-2xl text-sm leading-7 text-[#65736c]">ชวนสำรวจมุมมองอื่นในหัวข้อเดียวกัน หรือเปิดพื้นที่ให้ความคิดจากเรื่องใกล้เคียงได้เชื่อมโยงกัน</p>
                 </div>
-                <Link href="/articles" className="inline-flex items-center text-sm font-semibold text-[#b8653d]">ดูบทความทั้งหมด</Link>
+                <Link href="/articles" className="inline-flex items-center text-sm font-semibold text-[#b8653d]">{t("ดูบทความทั้งหมด")}</Link>
               </div>
               <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relatedArticles.map((relatedArticle) => <ArticleCard key={relatedArticle.id} article={relatedArticle} />)}
